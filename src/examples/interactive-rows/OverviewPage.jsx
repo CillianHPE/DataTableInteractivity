@@ -21,6 +21,7 @@ import {
   readOnly,
 } from './variants.jsx';
 import { useRowFeedback } from './useRowFeedback.jsx';
+import { containerProps, useContained } from '../../shell/ContainedContext.js';
 
 const ISSUE_URL = 'https://github.com/grommet/hpe-design-system/issues/6770';
 const sample = volumeSets.slice(0, 6);
@@ -32,8 +33,9 @@ const concerns = [
 
 const TableCard = ({ variant, label, hideLabels, actions }) => {
   const rowClick = getRowClick(variant.key, actions);
+  const contained = useContained();
   return (
-    <Box background="background-front" round="medium" pad="medium" gap="medium">
+    <Box gap="medium" {...containerProps(contained)}>
       <Box gap="xsmall">
         <Heading level={3} size="small" margin="none">
           {hideLabels ? label : variant.title}
@@ -72,7 +74,7 @@ const OverviewPage = () => {
   return (
     <Page kind="wide" flex={false}>
       <PageContent>
-        <Box pad={{ vertical: 'large' }} gap="large">
+        <Box pad={{ vertical: 'xlarge' }} gap="large">
           <Box gap="small">
             <Heading level={1} margin="none">
               Do interactive DataTable rows look clickable?
@@ -159,7 +161,7 @@ const OverviewPage = () => {
               {options.map((option) => (
                 <Box
                   key={option.key}
-                  background="background-front"
+                  background="background-back"
                   round="medium"
                   pad="medium"
                   gap="xsmall"

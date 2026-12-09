@@ -1,8 +1,9 @@
-import { useContext } from 'react';
+import { Fragment, useContext, useState } from 'react';
 import {
   Anchor,
   Box,
   Button,
+  CheckBox,
   Header,
   Main,
   Menu,
@@ -10,7 +11,11 @@ import {
   ResponsiveContext,
   Text,
 } from 'grommet';
-import { Element, Menu as MenuIcon } from '@hpe-design/icons-grommet';
+import {
+  Element,
+  Menu as MenuIcon,
+  Sidebar as SidebarIcon,
+} from '@hpe-design/icons-grommet';
 
 const REPO_URL = 'https://github.com/CillianHPE/DataTableInteractivity';
 
@@ -23,63 +28,119 @@ const NavItem = ({ example, active }) => (
     style={{ borderRadius: '6px' }}
   >
     <Box
-      pad={{ horizontal: 'small', vertical: 'xsmall' }}
+      direction="row"
+      gap="3xsmall"
+      pad="3xsmall"
       round="xsmall"
       background={active ? 'background-active' : undefined}
     >
-      <Text weight={active ? 500 : undefined} color="text-strong">
-        {example.label}
-      </Text>
+      {/* Selected indicator. The space is kept so labels stay aligned. */}
+      <Box
+        width="4px"
+        flex={false}
+        round="full"
+        background={active ? 'brand' : undefined}
+      />
+      <Box>
+        <Text weight={active ? 500 : undefined} color="text-strong">
+          {example.label}
+        </Text>
+        {example.description && (
+          <Text size="small" color="text-weak">
+            {example.description}
+          </Text>
+        )}
+      </Box>
     </Box>
   </Button>
 );
 
-const SideNav = ({ groups, path }) => (
+const NavigationMenu = ({ title, groups, path, open, onToggle }) => (
   <Box
     as="aside"
-    width="small"
     flex={false}
-    background="background-front"
-    border={{ side: 'right', color: 'border-weak' }}
-    pad={{ vertical: 'medium', horizontal: 'small' }}
-    gap="medium"
+    width={open ? '256px' : undefined}
+    background="background-back"
+    round="medium"
+    pad={{ horizontal: '3xsmall', bottom: 'xsmall' }}
     overflow="auto"
   >
-    {groups.map((group) => (
-      <Nav key={group.label} aria-label={group.label} gap="3xsmall">
-        <Box pad={{ horizontal: 'small', bottom: '3xsmall' }}>
-          <Text size="small" color="text-weak" weight={500}>
-            {group.label}
-          </Text>
-        </Box>
-        {group.examples.map((example) => (
-          <NavItem
-            key={example.path}
-            example={example}
-            active={example.path === path}
-          />
-        ))}
-      </Nav>
-    ))}
+    <Box
+      direction="row"
+      align="center"
+      justify="between"
+      gap="small"
+      height="56px"
+      flex={false}
+      pad={{ left: open ? 'small' : '3xsmall', right: '3xsmall' }}
+    >
+      {open && (
+        <Text size="large" weight={500} color="text-strong">
+          {title}
+        </Text>
+      )}
+      <Button
+        kind="secondary"
+        icon={<SidebarIcon />}
+        a11yTitle={open ? 'Collapse navigation' : 'Expand navigation'}
+        aria-expanded={open}
+        onClick={onToggle}
+      />
+    </Box>
+    {open &&
+      groups.map((group, index) => (
+        <Fragment key={group.label}>
+          {index > 0 && (
+            <Box
+              flex={false}
+              margin={{ horizontal: 'xsmall', vertical: 'xsmall' }}
+              border={{ side: 'top', color: 'border-weak' }}
+            />
+          )}
+          <Nav aria-label={group.label} gap="4xsmall" flex={false}>
+            <Box pad={{ horizontal: 'xsmall', top: 'xsmall', bottom: '4xsmall' }}>
+              <Text size="small" weight={500} color="text-weak">
+                {group.label}
+              </Text>
+            </Box>
+            {group.examples.map((example) => (
+              <NavItem
+                key={example.path}
+                example={example}
+                active={example.path === path}
+              />
+            ))}
+          </Nav>
+        </Fragment>
+      ))}
   </Box>
 );
 
-const AppShell = ({ groups, path, children }) => {
+const AppShell = ({
+  appName,
+  navTitle,
+  groups,
+  path,
+  contained,
+  onContainedChange,
+  children,
+}) => {
   const size = useContext(ResponsiveContext);
+  const [navOpen, setNavOpen] = useState(true);
   const compact = ['xsmall', 'small'].includes(size);
 
   return (
-    <Box height="100vh" background="background-back">
+    <Box height="100vh" background="background-front">
       <Header
         flex={false}
-        background="background-front"
+        height="60px"
         border={{ side: 'bottom', color: 'border-weak' }}
-        pad={{ horizontal: 'medium', vertical: 'small' }}
+        pad={{ horizontal: compact ? 'medium' : 'xlarge' }}
       >
         <Box direction="row" gap="small" align="center">
           {compact && (
             <Menu
-              a11yTitle="Examples"
+              a11yTitle="Navigation"
               icon={<MenuIcon />}
               items={groups.flatMap((group) =>
                 group.examples.map((example) => ({
@@ -89,21 +150,42 @@ const AppShell = ({ groups, path, children }) => {
               )}
             />
           )}
-          <Element color="brand" aria-hidden="true" />
-          <Text weight={500} color="text-strong">
-            DataTable examples
+          <Element size="24px" color="brand" aria-hidden="true" />
+          <Text size="large" color="text-strong">
+            <Text size="large" weight={500} color="text-strong">
+              HPE
+            </Text>{' '}
+            {appName}
           </Text>
         </Box>
-        <Anchor
-          href={REPO_URL}
-          label="GitHub"
-          target="_blank"
-          rel="noopener noreferrer"
-        />
+        <Box direction="row" gap="medium" align="center">
+          <CheckBox
+            toggle
+            label="Contained styling"
+            checked={contained}
+            onChange={(event) => onContainedChange(event.target.checked)}
+          />
+          <Anchor
+            href={REPO_URL}
+            label="GitHub"
+            target="_blank"
+            rel="noopener noreferrer"
+          />
+        </Box>
       </Header>
-      <Box direction="row" flex>
-        {!compact && <SideNav groups={groups} path={path} />}
-        <Main overflow="auto">{children}</Main>
+      <Box direction="row" flex pad={compact ? undefined : 'xsmall'} gap="xsmall">
+        {!compact && (
+          <NavigationMenu
+            title={navTitle}
+            groups={groups}
+            path={path}
+            open={navOpen}
+            onToggle={() => setNavOpen(!navOpen)}
+          />
+        )}
+        <Main flex overflow="auto" style={{ minWidth: 0 }}>
+          {children}
+        </Main>
       </Box>
     </Box>
   );

@@ -38,6 +38,8 @@ export const options = [
     key: 'anchor',
     path: '/interactive-rows/anchor',
     title: 'Anchor in the first column',
+    navLabel: 'Anchor',
+    navDescription: 'Name is a link, row is static',
     summary:
       'The name is a real link, so people can see where to click before they hover.',
     tradeOff: 'The click target is the name, not the whole row.',
@@ -47,6 +49,8 @@ export const options = [
     key: 'anchorDrawer',
     path: '/interactive-rows/anchor-and-row-click',
     title: 'Anchor plus row click',
+    navLabel: 'Anchor and row click',
+    navDescription: 'Name link and row drawer',
     summary:
       'The name is a real link for the detail page, and the row opens a summary drawer.',
     tradeOff:
@@ -57,6 +61,8 @@ export const options = [
     key: 'control',
     path: '/interactive-rows/trailing-arrow',
     title: 'Trailing arrow, row click',
+    navLabel: 'Trailing arrow',
+    navDescription: 'Arrow marks clickable rows',
     summary:
       'An arrow at the end of each row shows that the row opens something.',
     tradeOff:
@@ -67,6 +73,8 @@ export const options = [
     key: 'anchorStyled',
     path: '/interactive-rows/anchor-styled',
     title: 'Anchor-styled first column, row click',
+    navLabel: 'Anchor-styled name',
+    navDescription: 'Link style, clickable row',
     summary: 'The name is styled as a link and the whole row is clickable.',
     tradeOff:
       'The name looks like a link but is not one, so link behaviour such as opening in a new tab does not work.',
@@ -113,7 +121,12 @@ export const buildColumns = (key, { onNavigate }, { extended = false } = {}) => 
   if (extended) {
     columns.push(
       { property: 'raid', header: 'RAID level' },
-      { property: 'capacity', header: 'Capacity (GiB)', align: 'end' },
+      {
+        property: 'capacity',
+        header: 'Capacity',
+        units: 'GiB',
+        align: 'end',
+      },
     );
   }
   if (key === 'control') {

@@ -23,6 +23,7 @@ import { Search } from '@hpe-design/icons-grommet';
 import { dataProperties, volumeSets } from './data.js';
 import { buildColumns, current, getRowClick } from './variants.jsx';
 import { useRowFeedback } from './useRowFeedback.jsx';
+import { containerProps, useContained } from '../../shell/ContainedContext.js';
 
 const searchId = 'volume-sets-search';
 
@@ -70,13 +71,14 @@ const Results = ({ children }) => {
 const OptionPage = ({ option }) => {
   const [version, setVersion] = useState('option');
   const { actions, feedback } = useRowFeedback();
+  const contained = useContained();
   const variant = version === 'option' ? option : current;
   const rowClick = getRowClick(variant.key, actions);
 
   return (
     <Page kind="wide" flex={false}>
       <PageContent>
-        <Box pad={{ vertical: 'medium' }} gap="medium">
+        <Box pad={{ top: 'medium', bottom: 'xlarge' }} gap="medium">
           <Box
             background="background-contrast"
             round="small"
@@ -109,12 +111,7 @@ const OptionPage = ({ option }) => {
             pad="none"
           />
           {/* Follows the HPE Design System Devices data collection example. */}
-          <Box
-            background="background-front"
-            round="medium"
-            overflow="hidden"
-            pad="medium"
-          >
+          <Box overflow="hidden" {...containerProps(contained)}>
             <Data
               data={volumeSets}
               properties={dataProperties}

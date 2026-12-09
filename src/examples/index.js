@@ -7,11 +7,12 @@ import { options } from './interactive-rows/variants.jsx';
 // The side navigation and routes are generated from this list.
 export const exampleGroups = [
   {
-    label: 'Interactive rows',
+    label: 'Overview',
     examples: [
       {
         path: '/interactive-rows',
         label: 'Current behaviour',
+        description: 'How rows behave today',
         component: OverviewPage,
       },
     ],
@@ -20,7 +21,8 @@ export const exampleGroups = [
     label: 'Options to test',
     examples: options.map((option) => ({
       path: option.path,
-      label: option.title,
+      label: option.navLabel,
+      description: option.navDescription,
       // key resets the page state when moving between options
       component: () => createElement(OptionPage, { option, key: option.key }),
     })),
