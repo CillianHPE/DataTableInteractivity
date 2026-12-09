@@ -41,50 +41,46 @@ const StatusIndicator = ({ status }) => (
   </Box>
 );
 
-const tags = {
-  problem: { label: 'Problem', background: 'validation-warning' },
-  recommended: { label: 'Recommended', background: 'validation-ok' },
-  alternative: { label: 'Alternative', background: 'background-contrast' },
-  notRecommended: {
-    label: 'Not recommended',
-    background: 'validation-critical',
-  },
-};
-
 const options = [
   {
     key: 'today',
-    section: 'problem',
+    section: 'current',
     title: 'Clickable rows today',
-    tag: tags.problem,
     notes: [
       {
-        label: 'Problem',
-        text: 'Nothing shows the rows are clickable until you hover. The bold first column is the DataTable default and is not meant to signal interactivity.',
+        label: 'What you see',
+        text: 'Nothing changes until you hover. The bold first column is the DataTable default and is not meant to signal interactivity.',
+      },
+      {
+        label: 'Reported concern',
+        text: 'Teams told us the styling does not make it clear that rows lead to a detail page. This has not been validated with users.',
       },
     ],
     clicks: ['Row: opens the detail page'],
   },
   {
     key: 'readOnly',
-    section: 'problem',
+    section: 'current',
     title: 'Read-only table',
     notes: [
       {
-        label: 'Problem',
-        text: 'At rest this looks the same as the clickable table beside it, so people cannot tell the 2 apart.',
+        label: 'What you see',
+        text: 'Before you hover, this looks the same as the table with clickable rows.',
+      },
+      {
+        label: 'Reported concern',
+        text: 'Teams told us read-only tables and tables with clickable rows are hard to tell apart. This has not been validated with users.',
       },
     ],
     clicks: ['Nothing is clickable'],
   },
   {
     key: 'anchor',
-    section: 'solution',
+    section: 'option',
     title: 'Anchor in the first column',
-    tag: tags.recommended,
     notes: [
       {
-        label: 'Solution',
+        label: 'Approach',
         text: 'The name is a real link, so people can see where to click before they hover.',
       },
       {
@@ -96,12 +92,11 @@ const options = [
   },
   {
     key: 'anchorDrawer',
-    section: 'solution',
+    section: 'option',
     title: 'Anchor plus row click',
-    tag: tags.alternative,
     notes: [
       {
-        label: 'Solution',
+        label: 'Approach',
         text: 'The name is a real link for the detail page, and the row opens a summary drawer.',
       },
       {
@@ -113,12 +108,11 @@ const options = [
   },
   {
     key: 'control',
-    section: 'solution',
+    section: 'option',
     title: 'Trailing arrow, row click',
-    tag: tags.alternative,
     notes: [
       {
-        label: 'Solution',
+        label: 'Approach',
         text: 'An arrow at the end of each row shows that the row opens something.',
       },
       {
@@ -130,12 +124,11 @@ const options = [
   },
   {
     key: 'anchorStyled',
-    section: 'solution',
+    section: 'option',
     title: 'Anchor-styled first column, row click',
-    tag: tags.notRecommended,
     notes: [
       {
-        label: 'Solution',
+        label: 'Approach',
         text: 'The name is styled as a link and the whole row is clickable.',
       },
       {
@@ -149,16 +142,16 @@ const options = [
 
 const sections = [
   {
-    key: 'problem',
-    title: 'The problem',
+    key: 'current',
+    title: 'Current behaviour',
     description:
-      'Compare these 2 tables before you hover. One has clickable rows and one is read-only.',
+      'Compare these 2 tables before you hover. One has clickable rows and one is read-only. We are checking whether people can tell them apart.',
   },
   {
-    key: 'solution',
-    title: 'Possible solutions',
+    key: 'option',
+    title: 'Options to test',
     description:
-      'Each option adds a cue you can see before hovering. The recommendation is a draft and has not been tested with users yet.',
+      'Each option adds a cue you can see before hovering. None is recommended yet. That depends on feedback.',
   },
 ];
 
@@ -201,21 +194,8 @@ const buildColumns = (key, onNavigate) => {
   return columns;
 };
 
-const Chip = ({ background, children }) => (
-  <Box
-    background={background}
-    pad={{ horizontal: 'xsmall', vertical: '3xsmall' }}
-    round="xsmall"
-    flex={false}
-  >
-    <Text weight={500} color="text-strong" size="small">
-      {children}
-    </Text>
-  </Box>
-);
-
 const OptionCard = ({ option, index, testMode, onNavigate, onDrawer }) => {
-  const { key, title, tag, notes, clicks } = option;
+  const { key, title, notes, clicks } = option;
   const rowClick = {
     today: onNavigate,
     anchorStyled: onNavigate,
@@ -226,14 +206,9 @@ const OptionCard = ({ option, index, testMode, onNavigate, onDrawer }) => {
   return (
     <Box background="background-front" round="medium" pad="medium" gap="medium">
       <Box gap="small">
-        <Box direction="row" gap="small" align="center" justify="between" wrap>
-          <Heading level={testMode ? 2 : 3} size="small" margin="none">
-            {testMode ? `Table ${index + 1}` : title}
-          </Heading>
-          {!testMode && tag && (
-            <Chip background={tag.background}>{tag.label}</Chip>
-          )}
-        </Box>
+        <Heading level={testMode ? 2 : 3} size="small" margin="none">
+          {testMode ? `Table ${index + 1}` : title}
+        </Heading>
         {!testMode && (
           <Box gap="xsmall">
             {notes.map((note) => (
@@ -293,7 +268,7 @@ const InteractiveRowsPage = () => {
             Do interactive DataTable rows look clickable?
           </Heading>
           <Paragraph margin="none" fill>
-            The problem, then 4 possible solutions, all on the same table.
+            Current behaviour, then 4 options to test, all on the same table.
             Look first, then hover, click and tab through each one. Every
             table uses the HPE theme without overrides.
           </Paragraph>
