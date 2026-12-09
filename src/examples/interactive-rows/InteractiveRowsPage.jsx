@@ -41,48 +41,124 @@ const StatusIndicator = ({ status }) => (
   </Box>
 );
 
+const tags = {
+  problem: { label: 'Problem', background: 'validation-warning' },
+  recommended: { label: 'Recommended', background: 'validation-ok' },
+  alternative: { label: 'Alternative', background: 'background-contrast' },
+  notRecommended: {
+    label: 'Not recommended',
+    background: 'validation-critical',
+  },
+};
+
 const options = [
   {
     key: 'today',
-    title: 'Bold first column, row click',
-    source: 'Current guideline',
-    cueAtRest: false,
-    clicks: ['Row: opens the detail page'],
-  },
-  {
-    key: 'anchor',
-    title: 'Anchor in the first column',
-    source: 'Proposed in the original question',
-    cueAtRest: true,
-    clicks: ['Name: opens the detail page', 'Row: nothing'],
-  },
-  {
-    key: 'anchorDrawer',
-    title: 'Anchor plus row click',
-    source: 'In use in some products',
-    cueAtRest: true,
-    clicks: ['Name: opens the detail page', 'Row: opens a side drawer'],
-  },
-  {
-    key: 'anchorStyled',
-    title: 'Anchor-styled first column, row click',
-    source: 'Explored on the issue',
-    cueAtRest: true,
-    clicks: ['Row: opens the detail page'],
-  },
-  {
-    key: 'control',
-    title: 'Trailing arrow, row click',
-    source: 'Seen in other products',
-    cueAtRest: true,
+    section: 'problem',
+    title: 'Clickable rows today',
+    tag: tags.problem,
+    notes: [
+      {
+        label: 'Problem',
+        text: 'Nothing shows the rows are clickable until you hover. The bold first column is the DataTable default and is not meant to signal interactivity.',
+      },
+    ],
     clicks: ['Row: opens the detail page'],
   },
   {
     key: 'readOnly',
+    section: 'problem',
     title: 'Read-only table',
-    source: 'For comparison',
-    cueAtRest: null,
+    notes: [
+      {
+        label: 'Problem',
+        text: 'At rest this looks the same as the clickable table beside it, so people cannot tell the 2 apart.',
+      },
+    ],
     clicks: ['Nothing is clickable'],
+  },
+  {
+    key: 'anchor',
+    section: 'solution',
+    title: 'Anchor in the first column',
+    tag: tags.recommended,
+    notes: [
+      {
+        label: 'Solution',
+        text: 'The name is a real link, so people can see where to click before they hover.',
+      },
+      {
+        label: 'Trade-off',
+        text: 'The click target is the name, not the whole row.',
+      },
+    ],
+    clicks: ['Name: opens the detail page', 'Row: nothing'],
+  },
+  {
+    key: 'anchorDrawer',
+    section: 'solution',
+    title: 'Anchor plus row click',
+    tag: tags.alternative,
+    notes: [
+      {
+        label: 'Solution',
+        text: 'The name is a real link for the detail page, and the row opens a summary drawer.',
+      },
+      {
+        label: 'Trade-off',
+        text: 'The row click still has no cue until you hover, and each row has 2 click targets.',
+      },
+    ],
+    clicks: ['Name: opens the detail page', 'Row: opens a side drawer'],
+  },
+  {
+    key: 'control',
+    section: 'solution',
+    title: 'Trailing arrow, row click',
+    tag: tags.alternative,
+    notes: [
+      {
+        label: 'Solution',
+        text: 'An arrow at the end of each row shows that the row opens something.',
+      },
+      {
+        label: 'Trade-off',
+        text: 'It adds a column, and the arrow is a hint, not a control of its own.',
+      },
+    ],
+    clicks: ['Row: opens the detail page'],
+  },
+  {
+    key: 'anchorStyled',
+    section: 'solution',
+    title: 'Anchor-styled first column, row click',
+    tag: tags.notRecommended,
+    notes: [
+      {
+        label: 'Solution',
+        text: 'The name is styled as a link and the whole row is clickable.',
+      },
+      {
+        label: 'Trade-off',
+        text: 'The name looks like a link but is not one, so link behaviour such as opening in a new tab does not work.',
+      },
+    ],
+    clicks: ['Row: opens the detail page'],
+  },
+];
+
+const sections = [
+  {
+    key: 'problem',
+    title: 'The problem',
+    description:
+      'Compare these 2 tables before you hover. One has clickable rows and one is read-only.',
+  },
+  {
+    key: 'solution',
+    title: 'Possible solutions',
+    description:
+      'Each option adds a cue you can see before hovering. The recommendation is a draft and has not been tested with users yet.',
   },
 ];
 
@@ -139,7 +215,7 @@ const Chip = ({ background, children }) => (
 );
 
 const OptionCard = ({ option, index, testMode, onNavigate, onDrawer }) => {
-  const { key, title, source, cueAtRest, clicks } = option;
+  const { key, title, tag, notes, clicks } = option;
   const rowClick = {
     today: onNavigate,
     anchorStyled: onNavigate,
@@ -149,25 +225,33 @@ const OptionCard = ({ option, index, testMode, onNavigate, onDrawer }) => {
 
   return (
     <Box background="background-front" round="medium" pad="medium" gap="medium">
-      <Box gap="xsmall">
+      <Box gap="small">
         <Box direction="row" gap="small" align="center" justify="between" wrap>
-          <Heading level={2} size="small" margin="none">
+          <Heading level={testMode ? 2 : 3} size="small" margin="none">
             {testMode ? `Table ${index + 1}` : title}
           </Heading>
-          {!testMode && cueAtRest !== null && (
-            <Chip
-              background={cueAtRest ? 'validation-ok' : 'validation-warning'}
-            >
-              {cueAtRest ? 'Cue at rest' : 'No cue at rest'}
-            </Chip>
+          {!testMode && tag && (
+            <Chip background={tag.background}>{tag.label}</Chip>
           )}
         </Box>
         {!testMode && (
-          <Box>
-            <Text color="text-weak">{source}</Text>
-            {clicks.map((click) => (
-              <Text key={click}>{click}</Text>
+          <Box gap="xsmall">
+            {notes.map((note) => (
+              <Box key={note.label}>
+                <Text weight={500} color="text-strong">
+                  {note.label}
+                </Text>
+                <Text>{note.text}</Text>
+              </Box>
             ))}
+            <Box>
+              <Text weight={500} color="text-strong">
+                What a click does
+              </Text>
+              {clicks.map((click) => (
+                <Text key={click}>{click}</Text>
+              ))}
+            </Box>
           </Box>
         )}
       </Box>
@@ -188,6 +272,17 @@ const InteractiveRowsPage = () => {
   const [navigated, setNavigated] = useState();
   const [drawer, setDrawer] = useState();
   const singleColumn = ['xsmall', 'small', 'medium'].includes(size);
+  const columns = { count: singleColumn ? 1 : 2, size: 'auto' };
+  const renderCard = (option) => (
+    <OptionCard
+      key={option.key}
+      option={option}
+      index={options.indexOf(option)}
+      testMode={testMode}
+      onNavigate={setNavigated}
+      onDrawer={setDrawer}
+    />
+  );
 
   return (
     <Page kind="wide" flex={false}>
@@ -198,9 +293,9 @@ const InteractiveRowsPage = () => {
             Do interactive DataTable rows look clickable?
           </Heading>
           <Paragraph margin="none" fill>
-            The same table, built {options.length} ways. Look first, then hover,
-            click and tab through each one. Every table uses the HPE theme
-            without overrides.
+            The problem, then 4 possible solutions, all on the same table.
+            Look first, then hover, click and tab through each one. Every
+            table uses the HPE theme without overrides.
           </Paragraph>
           <Box direction="row" gap="medium" align="center" wrap>
             <Anchor
@@ -217,18 +312,29 @@ const InteractiveRowsPage = () => {
             />
           </Box>
         </Box>
-        <Grid columns={{ count: singleColumn ? 1 : 2, size: 'auto' }} gap="medium">
-          {options.map((option, index) => (
-            <OptionCard
-              key={option.key}
-              option={option}
-              index={index}
-              testMode={testMode}
-              onNavigate={setNavigated}
-              onDrawer={setDrawer}
-            />
-          ))}
-        </Grid>
+        {testMode ? (
+          <Grid columns={columns} gap="medium">
+            {options.map(renderCard)}
+          </Grid>
+        ) : (
+          sections.map((section) => (
+            <Box key={section.key} as="section" gap="medium">
+              <Box gap="3xsmall">
+                <Heading level={2} margin="none">
+                  {section.title}
+                </Heading>
+                <Paragraph margin="none" fill>
+                  {section.description}
+                </Paragraph>
+              </Box>
+              <Grid columns={columns} gap="medium">
+                {options
+                  .filter((option) => option.section === section.key)
+                  .map(renderCard)}
+              </Grid>
+            </Box>
+          ))
+        )}
         </Box>
       </PageContent>
       {navigated && (
