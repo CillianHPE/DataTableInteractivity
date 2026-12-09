@@ -17,22 +17,29 @@ import {
   ResponsiveContext,
   Text,
 } from 'grommet';
+import { Close, FormNext } from 'grommet-icons';
 import {
-  Close,
-  FormNext,
-  StatusCriticalSmall,
-  StatusGoodSmall,
-  StatusWarningSmall,
-} from 'grommet-icons';
+  StatusCritical,
+  StatusGood,
+  StatusWarning,
+} from '@hpe-design/icons-grommet';
 import { volumeSets } from './data.js';
 
 const ISSUE_URL = 'https://github.com/grommet/hpe-design-system/issues/6770';
 
 const statusIcons = {
-  Critical: <StatusCriticalSmall color="status-critical" />,
-  Warning: <StatusWarningSmall color="status-warning" />,
-  OK: <StatusGoodSmall color="status-ok" />,
+  Critical: <StatusCritical aria-hidden="true" color="icon-critical" />,
+  Warning: <StatusWarning aria-hidden="true" color="icon-warning" />,
+  OK: <StatusGood aria-hidden="true" color="icon-ok" />,
 };
+
+// Follows the HPE Design System status indicator pattern.
+const StatusIndicator = ({ status }) => (
+  <Box direction="row" align="center" gap="3xsmall">
+    {statusIcons[status]}
+    <Text>{status}</Text>
+  </Box>
+);
 
 const options = [
   {
@@ -102,12 +109,7 @@ const buildColumns = (key, onNavigate) => {
     {
       property: 'status',
       header: 'Status',
-      render: (datum) => (
-        <Box direction="row" gap="xsmall" align="center">
-          {statusIcons[datum.status]}
-          <Text>{datum.status}</Text>
-        </Box>
-      ),
+      render: (datum) => <StatusIndicator status={datum.status} />,
     },
     { property: 'volumes', header: 'Volumes', align: 'end' },
     { property: 'pool', header: 'Pool' },
