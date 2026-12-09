@@ -12,11 +12,13 @@ export const volumeSets = Array.from({ length: 40 }, (_, index) => ({
   capacity: (((index * 13) % 17) + 1) * 256,
 }));
 
+// Searchable properties. Those without `filter: false` also appear, in this
+// order, in the filters layer.
 export const dataProperties = {
-  name: { label: 'Name' },
+  name: { label: 'Name', filter: false },
   status: { label: 'Status', options: ['Critical', 'Warning', 'OK'] },
-  volumes: { label: 'Volumes' },
+  volumes: { label: 'Volumes', filter: false },
   pool: { label: 'Pool', options: pools },
   raid: { label: 'RAID level', options: raidLevels },
-  capacity: { label: 'Capacity (GiB)' },
+  capacity: { label: 'Capacity (GiB)', filter: false },
 };

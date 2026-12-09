@@ -10,7 +10,7 @@ import {
   ResponsiveContext,
   Text,
 } from 'grommet';
-import { Hpe, Menu as MenuIcon } from 'grommet-icons';
+import { Element, Menu as MenuIcon } from '@hpe-design/icons-grommet';
 
 const REPO_URL = 'https://github.com/CillianHPE/DataTableInteractivity';
 
@@ -89,7 +89,7 @@ const AppShell = ({ groups, path, children }) => {
               )}
             />
           )}
-          <Hpe color="brand" aria-hidden="true" />
+          <Element color="brand" aria-hidden="true" />
           <Text weight={500} color="text-strong">
             DataTable examples
           </Text>

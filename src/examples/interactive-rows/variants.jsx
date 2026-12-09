@@ -1,6 +1,6 @@
 import { Anchor, Box, Text } from 'grommet';
-import { FormNext } from 'grommet-icons';
 import {
+  Right,
   StatusCritical,
   StatusGood,
   StatusWarning,
@@ -122,7 +122,12 @@ export const buildColumns = (key, { onNavigate }, { extended = false } = {}) => 
       header: <Text a11yTitle="Opens detail page" />,
       align: 'end',
       sortable: false,
-      render: () => <FormNext aria-hidden="true" />,
+      render: () => (
+        // Pad keeps the icon on the text line in top-aligned rows.
+        <Box pad={{ vertical: '4xsmall' }} align="end">
+          <Right aria-hidden="true" />
+        </Box>
+      ),
     });
   }
   return columns;

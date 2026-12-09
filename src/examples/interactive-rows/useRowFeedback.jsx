@@ -9,7 +9,7 @@ import {
   Notification,
   Text,
 } from 'grommet';
-import { Close } from 'grommet-icons';
+import { Close } from '@hpe-design/icons-grommet';
 
 // Shows what a click would do in a product: a toast for navigation to a
 // detail page, or a side drawer with a summary of the row.
